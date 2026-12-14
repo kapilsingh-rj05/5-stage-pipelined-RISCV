@@ -8,10 +8,16 @@ module ALU(
 
     always_comb begin : alu
         case(aluControl)
-        4'b0000: aluResult = val1 & val2;
-        4'b0001: aluResult = val1 | val2;
-        4'b0010: aluResult = val1 + val2;
-        4'b0110: aluResult = val1 - val2;
+            ALU_AND: aluResult = val1 & val2;
+            ALU_OR: aluResult = val1 | val2;
+            ALU_ADD: aluResult = val1 + val2;
+            ALU_SUB: aluResult = val1 - val2;
+            ALU_XOR: aluResult = val1 ^ val2;
+            ALU_SLL: aluResult = val1 << val2[4:0];
+            ALU_SRL: aluResult = val1 >> val2[4:0];
+            ALU_SRA: aluResult = $signed(val1) >>> val2[4:0];
+            ALU_SLT: aluResult = ($signed(val1) < $signed(val2)) ? 32'd1 : 32'd0;
+            ALU_SLTU: aluResult = (val1 < val2) ? 32'd1 : 32'd0;
         default: aluResult = 32'b0;
         endcase
     end

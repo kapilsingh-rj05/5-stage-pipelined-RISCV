@@ -22,6 +22,11 @@ module alu_control(
                     3'b000: aluControl = (bit30==1'b0) ? ALU_ADD : ALU_SUB;
                     3'b111: aluControl = ALU_AND;
                     3'b110: aluControl = ALU_OR;
+                    3'b001: aluControl = ALU_SLL;
+                    3'b010: aluControl = ALU_SLT;
+                    3'b011: aluControl = ALU_SLTU;
+                    3'b100: aluControl = ALU_XOR;
+                    3'b101: aluControl = (bit30==1'b0) ? ALU_SRL : ALU_SRA;
                     default: aluControl = ALU_ADD;
                 endcase
             end
@@ -31,6 +36,11 @@ module alu_control(
                     3'b000: aluControl = ALU_ADD; // ADDI strictly ignores bit30!
                     3'b111: aluControl = ALU_AND;
                     3'b110: aluControl = ALU_OR;
+                    3'b001: aluControl = ALU_SLL;
+                    3'b010: aluControl = ALU_SLT;
+                    3'b011: aluControl = ALU_SLTU;
+                    3'b100: aluControl = ALU_XOR;
+                    3'b101: aluControl = (bit30==1'b0) ? ALU_SRL : ALU_SRA;
                     default: aluControl = ALU_ADD;
                 endcase
             end

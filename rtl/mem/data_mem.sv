@@ -10,10 +10,14 @@ module data_mem(
     logic[31:0] data_mem[0:1023];
 
     initial begin
+        for(int i=0; i<1024; i++) begin
+            data_mem[i] = 32'd0;
+        end
         $readmemh("../tb/data.hex", data_mem);
     end
 
-    logic[31:0] offset_addr = addr-32'h1000;
+    logic[31:0] offset_addr;
+    assign offset_addr = addr-32'h1000;
 
     always_ff@(posedge clk) begin
         if(memWrite) begin

@@ -14,10 +14,14 @@ module control(
     output logic jump,
     output logic mac_en,
     output logic mvacc_en,
-    output logic clracc_en
+    output logic clracc_en,
+    output logic lui_en,
+    output logic auipc_en,
+    output logic jalr_en
 );
 
     always_comb begin : control
+        {lui_en, auipc_en, jalr_en} = 3'b000;
         {mac_en,mvacc_en,clracc_en,jump,mdu_enable, ALUSrc,MemToReg,RegWrite,MemRead,MemWrite,Branch,ALUOp1,ALUOp0} = 13'b0000000000000;
         case(opcode)
         //R-type
@@ -48,6 +52,21 @@ module control(
         //J-type
         7'b1101111: begin
             {mac_en,mvacc_en,clracc_en,jump,mdu_enable, ALUSrc,MemToReg,RegWrite,MemRead,MemWrite,Branch,ALUOp1,ALUOp0} = 13'b0001000100000;
+        end
+        //JALR
+        7'b1100111: begin
+            jalr_en = 1'b1;
+            {mac_en,mvacc_en,clracc_en,jump,mdu_enable, ALUSrc,MemToReg,RegWrite,MemRead,MemWrite,Branch,ALUOp1,ALUOp0} = 13'b0001000100000;
+        end
+        //LUI
+        7'b0110111: begin
+            lui_en = 1'b1;
+            {mac_en,mvacc_en,clracc_en,jump,mdu_enable, ALUSrc,MemToReg,RegWrite,MemRead,MemWrite,Branch,ALUOp1,ALUOp0} = 13'b0000000100000;
+        end
+        //AUIPC
+        7'b0010111: begin
+            auipc_en = 1'b1;
+            {mac_en,mvacc_en,clracc_en,jump,mdu_enable, ALUSrc,MemToReg,RegWrite,MemRead,MemWrite,Branch,ALUOp1,ALUOp0} = 13'b0000000100000;
         end
         //custom-0(MAC)
         7'b0001011: begin

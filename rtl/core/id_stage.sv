@@ -20,10 +20,11 @@ module id_stage(
     logic take_branch;
     logic mdu_enable;
     logic mvacc_en, clracc_en, mac_en;
+    logic jalr_en, lui_en, auipc_en;
 
     regfile regfile(.rs1(if_id_in.instr[19:15]), .rs2(if_id_in.instr[24:20]), .clk(clk), .RegWrite(RegWrite), .rd(writeRegister), .writeData(writeData), .rv1(rv1), .rv2(rv2));
     imm_gen imm_gen(.instr(if_id_in.instr), .imm_val(imm_val));
-    control ctrl(.opcode(if_id_in.instr[6:0]), .func7(if_id_in.instr[31:25]), .mdu_enable(mdu_enable), .ALUSrc(ALUSrc), .MemToReg(MemToReg), .RegWrite(RegWrite_if), .MemRead(MemRead), .MemWrite(MemWrite), .Branch(Branch), .ALUOp1(ALUOp1), .ALUOp0(ALUOp0), .jump(jump), .func3(if_id_in.instr[14:12]), .mac_en(mac_en), .mvacc_en(mvacc_en), .clracc_en(clracc_en));
+    control ctrl(.opcode(if_id_in.instr[6:0]), .func7(if_id_in.instr[31:25]), .mdu_enable(mdu_enable), .ALUSrc(ALUSrc), .MemToReg(MemToReg), .RegWrite(RegWrite_if), .MemRead(MemRead), .MemWrite(MemWrite), .Branch(Branch), .ALUOp1(ALUOp1), .ALUOp0(ALUOp0), .jump(jump), .func3(if_id_in.instr[14:12]), .mac_en(mac_en), .mvacc_en(mvacc_en), .clracc_en(clracc_en), .lui_en(lui_en), .auipc_en(auipc_en), .jalr_en(jalr_en));
 
     always_comb begin
         if (Branch) begin
@@ -41,9 +42,9 @@ module id_stage(
         end
     end
 
-    assign branch_target = if_id_in.pc + imm_val;
-    // assign id_ex_out.pc = if_id_in.pc;
-    assign is_branch = Branch;
+    assign branch_target = jalr_en ? ((rv1 + imm_val) & ~32'd1) : if_id_in.pc + imm_val;
+    assign id_ex_out.pc = if_id_in.pc;
+    assign is_branch = Branch || jalr_en;
     assign if_flush = ((Branch && take_branch)||jump) && !stall_out;
     assign PCSrc = if_flush;
     assign id_ex_out.rv1 = rv1;
@@ -57,6 +58,10 @@ module id_stage(
     assign id_ex_out.mac_en = control_mux_sel ? mac_en : 1'b0;
     assign id_ex_out.clracc_en = control_mux_sel ? clracc_en : 1'b0;
     assign id_ex_out.func3 = {if_id_in.instr[30], if_id_in.instr[14:12]};
-    assign id_ex_out.control = control_mux_sel ? {ALUSrc, MemToReg, RegWrite_if, MemRead, MemWrite, Branch, ALUOp1, ALUOp0} : 8'd0;  
+    assign id_ex_out.control = control_mux_sel ? {ALUSrc, MemToReg, RegWrite_if, MemRead, MemWrite, Branch, ALUOp1, ALUOp0} : 8'd0; 
+    assign id_ex_out.jump = control_mux_sel ? jump : 1'b0;
+    assign id_ex_out.lui_en = control_mux_sel ? lui_en : 1'b0;
+    assign id_ex_out.auipc_en = control_mux_sel ? auipc_en : 1'b0;
+
 
 endmodule

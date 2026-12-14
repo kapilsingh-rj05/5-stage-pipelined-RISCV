@@ -19,6 +19,10 @@ package pipeline_pkg;
         logic mvacc_en;
         logic mac_en;
         logic clracc_en;
+        logic[31:0] pc;
+        logic jump;
+        logic lui_en;
+        logic auipc_en;
     } id_ex_t;
 
     typedef struct packed {

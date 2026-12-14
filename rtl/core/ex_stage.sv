@@ -46,8 +46,29 @@ module ex_stage(
         end
     end
 
+    always_comb begin
+        if(id_ex_in.mvacc_en) begin
+            ex_mem_out.aluR = acc_reg;
+        end
+        else if(id_ex_in.mdu_enable) begin
+            ex_mem_out.aluR = mdu_result;
+        end
+        else if(id_ex_in.jump) begin
+            ex_mem_out.aluR = id_ex_in.pc + 32'd4;
+        end
+        else if(id_ex_in.lui_en) begin
+            ex_mem_out.aluR = id_ex_in.imm;
+        end
+        else if(id_ex_in.auipc_en) begin
+            ex_mem_out.aluR = id_ex_in.pc + id_ex_in.imm;
+        end
+        else begin
+            ex_mem_out.aluR = aluR;
+        end
+    end
+
     // assign ex_pc = id_ex_in.pc + id_ex_in.imm;
-    assign ex_mem_out.aluR = id_ex_in.mvacc_en ? acc_reg : id_ex_in.mdu_enable ? mdu_result : aluR;
+    // assign ex_mem_out.aluR = id_ex_in.mvacc_en ? acc_reg : id_ex_in.mdu_enable ? mdu_result : aluR;
     assign ex_mem_out.rv2 = alu_val2_raw;
     assign ex_mem_out.rd = id_ex_in.rd;
     // assign ex_mem_out.zero = aluZero;
